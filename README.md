@@ -69,7 +69,7 @@ service (keyword search, filters, paging, smart search) against the real dataset
 - Customers: see only reviews shared with them, can comment but cannot edit; they cannot use the search page.
 - All forms are protected against cross-site request forgery; passwords are stored as salted hashes.
 
-## Data source
+## Data Source
 
 U.S. Food and Drug Administration medical device recall data (`FDAdataset.xlsx`), provided with the case study.
 
