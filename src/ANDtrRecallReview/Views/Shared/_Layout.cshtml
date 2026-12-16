@@ -1,0 +1,46 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isEmployee = User.IsInRole("Employee");
+    var isCustomer = User.IsInRole("Customer");
+    string Active(string name) => controller == name ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ANDtr Recall Review</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" asp-controller="Home" asp-action="Index">ANDtr Recall Review</a>
+        <nav class="nav">
+            @if (isEmployee)
+            {
+                <a class="@Active("Notices")" asp-controller="Notices" asp-action="Index">Search notices</a>
+                <a class="@(controller is "RiskReviews" or "Shares" ? "active" : "")" asp-controller="RiskReviews" asp-action="Index">My risk reviews</a>
+            }
+            else if (isCustomer)
+            {
+                <a class="@Active("Customer")" asp-controller="Customer" asp-action="Index">Shared with me</a>
+            }
+        </nav>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="userbox">
+                <span>@(isEmployee ? "Employee" : "Customer"): @User.Identity.Name</span>
+                <form method="post" asp-controller="Account" asp-action="Logout" class="inline">
+                    <button type="submit" class="linkbutton">Log out</button>
+                </form>
+            </div>
+        }
+    </header>
+    <main>
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

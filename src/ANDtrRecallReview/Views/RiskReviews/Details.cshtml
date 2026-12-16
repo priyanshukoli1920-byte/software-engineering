@@ -1,0 +1,54 @@
+@model RiskReview
+@{
+    ViewData["Title"] = Model.Title;
+}
+<p><a asp-action="Index">&lt; My risk reviews</a></p>
+<div class="review-head">
+    <div>
+        <h1>@Model.Title</h1>
+        <p class="muted">
+            Device: @Model.DeviceUnderReview |
+            Status: @(Model.Status == ReviewStatus.InProgress ? "In progress" : "Completed") |
+            @Model.Items.Count notice(s) |
+            created @Model.CreatedDate.ToString("dd/MM/yyyy")
+        </p>
+    </div>
+    <div class="actions">
+        <a class="btn" asp-controller="Shares" asp-action="Create" asp-route-reviewId="@Model.ReviewId">Share</a>
+        <a class="btn secondary" asp-action="Report" asp-route-id="@Model.ReviewId" target="_blank">Report (PDF)</a>
+        <a class="btn secondary" asp-action="Edit" asp-route-id="@Model.ReviewId">Edit</a>
+        <form method="post" asp-action="Delete" asp-route-id="@Model.ReviewId"
+              onsubmit="return confirm('Delete this review, its notices and comments? This cannot be undone.');">
+            <button type="submit" class="btn danger">Delete</button>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p class="pre">@Model.Description</p>
+}
+
+<p class="small">
+    <strong>Shared with:</strong>
+    @if (Model.Shares.Count == 0)
+    {
+        <span class="muted">nobody yet</span>
+    }
+    else
+    {
+        @string.Join(", ", Model.Shares.Select(s => $"{s.Customer?.FullName} ({s.Customer?.CompanyName})"))
+    }
+</p>
+
+<h2>Selected notices</h2>
+@if (Model.Items.Count == 0)
+{
+    <div class="card tinted">
+        <p>No notices yet. <a asp-controller="Notices" asp-action="Index">Search notices</a>, open one and use <strong>Add to a risk review</strong>.</p>
+    </div>
+}
+@foreach (var item in Model.Items.OrderBy(i => i.Relevance).ThenByDescending(i => i.AddedDate))
+{
+    <partial name="_ReviewItem" model="item" />
+}

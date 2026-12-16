@@ -1,0 +1,26 @@
+@model RiskReview
+@{
+    ViewData["Title"] = Model.Title;
+    var shared = Model.Shares.FirstOrDefault()?.SharedDate;
+}
+<p><a asp-action="Index">&lt; Shared with me</a></p>
+<h1>@Model.Title</h1>
+<p class="muted">
+    Device: @Model.DeviceUnderReview |
+    shared by @Model.CreatedBy?.FullName (ANDtr)@(shared is null ? "" : " on " + shared.Value.ToString("dd/MM/yyyy")) |
+    read only, comments welcome
+</p>
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p class="pre">@Model.Description</p>
+}
+
+<h2>Relevant notices (@Model.Items.Count)</h2>
+@if (Model.Items.Count == 0)
+{
+    <div class="card tinted"><p>No notices have been added to this review yet.</p></div>
+}
+@foreach (var item in Model.Items.OrderBy(i => i.Relevance).ThenByDescending(i => i.AddedDate))
+{
+    <partial name="_ReviewItem" model="item" />
+}

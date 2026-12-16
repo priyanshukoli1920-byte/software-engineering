@@ -1,0 +1,31 @@
+@model List<ReviewShare>
+@{
+    ViewData["Title"] = "Shared with me";
+}
+<h1>Risk reviews shared with you</h1>
+<p class="muted">ANDtr employees share the safety and recall notices relevant to your devices here. You can read their findings and add comments.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="card tinted"><p>Nothing has been shared with you yet.</p></div>
+}
+else
+{
+    <table class="grid">
+        <thead>
+            <tr><th>Review</th><th>Device</th><th>Notices</th><th>Shared by</th><th>Shared on</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td><a asp-action="Review" asp-route-id="@s.ReviewId">@s.Review?.Title</a></td>
+                    <td>@s.Review?.DeviceUnderReview</td>
+                    <td>@s.Review?.Items.Count</td>
+                    <td>@s.Review?.CreatedBy?.FullName</td>
+                    <td>@s.SharedDate.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

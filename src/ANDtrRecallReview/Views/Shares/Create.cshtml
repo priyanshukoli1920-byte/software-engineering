@@ -1,0 +1,47 @@
+@model ShareViewModel
+@{
+    ViewData["Title"] = "Share review";
+}
+<p><a asp-controller="RiskReviews" asp-action="Details" asp-route-id="@Model.Review.ReviewId">&lt; Back to review</a></p>
+<div class="card tinted" style="max-width:700px">
+    <h1>Share "@Model.Review.Title"</h1>
+    <p class="muted small">Customers can read the selected notices and all comments, and add their own comments. They cannot edit the review.</p>
+
+    @if (Model.Customers.Count > 0)
+    {
+        <form method="post" asp-action="Create">
+            <input type="hidden" name="reviewId" value="@Model.Review.ReviewId" />
+            <div class="field">
+                <label asp-for="CustomerId"></label>
+                <select asp-for="CustomerId" asp-items="Model.Customers">
+                    <option value="">Choose a customer...</option>
+                </select>
+                <span asp-validation-for="CustomerId" class="field-validation-error"></span>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn">Share</button>
+                <a class="btn secondary" asp-controller="RiskReviews" asp-action="Details" asp-route-id="@Model.Review.ReviewId">Cancel</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p>This review is already shared with every customer account.</p>
+    }
+
+    <h2>Already shared with</h2>
+    @if (Model.Review.Shares.Count == 0)
+    {
+        <p class="muted">Nobody yet.</p>
+    }
+    @foreach (var s in Model.Review.Shares.OrderBy(s => s.SharedDate))
+    {
+        <div class="actions">
+            <span>@s.Customer?.CompanyName - @s.Customer?.FullName, shared @s.SharedDate.ToString("dd/MM/yyyy")</span>
+            <form method="post" asp-action="Remove" onsubmit="return confirm('Stop sharing with this customer?');">
+                <input type="hidden" name="shareId" value="@s.ShareId" />
+                <button type="submit" class="btn danger small">Remove</button>
+            </form>
+        </div>
+    }
+</div>

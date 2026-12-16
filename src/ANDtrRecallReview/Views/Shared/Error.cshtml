@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Error";
+}
+<h1>Something went wrong</h1>
+<p>Sorry, the request could not be completed. Please try again, or go back to the <a asp-controller="Home" asp-action="Index">start page</a>.</p>
+@if (ViewData["RequestId"] is string requestId)
+{
+    <p class="muted small">Request id: @requestId</p>
+}

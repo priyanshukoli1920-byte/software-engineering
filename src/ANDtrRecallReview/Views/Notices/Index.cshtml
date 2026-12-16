@@ -1,0 +1,108 @@
+@model NoticeSearchViewModel
+@{
+    ViewData["Title"] = "Search notices";
+    var sorts = new (string Value, string Text)[]
+    {
+        ("newest", "Newest first"), ("oldest", "Oldest first"), ("class", "Most serious class first"),
+        ("recall", "Recall number"), ("relevance", "Relevance (smart search)")
+    };
+}
+
+<form method="get" asp-action="Index" id="search-form">
+    @* Search bar (US2, US14) *@
+    <div class="searchbar">
+        <input asp-for="Q" type="text" placeholder="Keyword, recall number, firm or trade name... e.g. &quot;luer seal&quot;" aria-label="Search notices" />
+        <label class="checkline" title="Also finds spelling variants (e.g. anaesthesia / anesthesia) and ranks by relevance">
+            <input asp-for="Smart" /> Smart search
+        </label>
+        <button type="submit" class="btn">Search</button>
+    </div>
+    <div asp-validation-summary="All"></div>
+
+    <div class="search-layout">
+        @* Filters (US3) *@
+        <aside class="card filters">
+            <h3>Filters</h3>
+            <div class="field">
+                <label asp-for="Code"></label>
+                <select asp-for="Code" asp-items="Model.CodeOptions">
+                    <option value="">All codes</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Recall class</label>
+                @foreach (var (value, text) in new[] { (1, "Class I (most serious)"), (2, "Class II"), (3, "Class III") })
+                {
+                    <label class="checkline">
+                        <input type="checkbox" name="Classes" value="@value" checked="@Model.Classes.Contains(value)" /> @text
+                    </label>
+                }
+            </div>
+            <div class="field">
+                <label asp-for="FirmId"></label>
+                <select asp-for="FirmId" asp-items="Model.FirmOptions">
+                    <option value="">All firms</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label asp-for="From"></label>
+                    <input asp-for="From" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="To"></label>
+                    <input asp-for="To" type="date" />
+                </div>
+            </div>
+            <div class="field">
+                <label asp-for="Status"></label>
+                <select asp-for="Status">
+                    <option value="all">Open and terminated</option>
+                    <option value="open">Open only</option>
+                    <option value="terminated">Terminated only</option>
+                </select>
+            </div>
+            <input type="hidden" name="Sort" value="@Model.Sort" id="sort-hidden" />
+            <div class="actions">
+                <button type="submit" class="btn">Apply</button>
+                <a class="btn secondary" asp-action="Index">Clear</a>
+            </div>
+        </aside>
+
+        @* Results (US2, US13) *@
+        <section>
+            <div class="results-head">
+                <strong>
+                    @if (Model.TotalCount == 0)
+                    {
+                        <text>No notices found</text>
+                    }
+                    else
+                    {
+                        <text>Showing @Model.FirstShown-@Model.LastShown of @Model.TotalCount notices</text>
+                    }
+                </strong>
+                <label class="checkline">
+                    Sort:
+                    <select id="sort-select" aria-label="Sort results">
+                        @foreach (var (value, text) in sorts)
+                        {
+                            <option value="@value" selected="@(Model.Sort == value)">@text</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <partial name="_ResultsTable" model="Model" />
+        </section>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Changing the sort re-runs the search with the same filters
+        document.getElementById('sort-select').addEventListener('change', function () {
+            document.getElementById('sort-hidden').value = this.value;
+            document.getElementById('search-form').submit();
+        });
+    </script>
+}

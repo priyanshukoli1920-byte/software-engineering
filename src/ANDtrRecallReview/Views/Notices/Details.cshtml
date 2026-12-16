@@ -1,0 +1,114 @@
+@model NoticeDetailsViewModel
+@{
+    var n = Model.Notice;
+    ViewData["Title"] = "Recall " + n.RecallNumber;
+    var isEmployee = User.IsInRole("Employee");
+    string Show(DateTime? d, string empty) => d?.ToString("dd MMM yyyy") ?? empty;
+}
+
+@if (Model.BackUrl is not null)
+{
+    <p><a href="@Model.BackUrl">&lt; Back to results (filters kept)</a></p>
+}
+else if (isEmployee)
+{
+    <p><a asp-action="Index">&lt; Search notices</a></p>
+}
+
+<div class="review-head">
+    <h1>Recall @n.RecallNumber - @(n.TradeName ?? "Trade name not provided")</h1>
+    <div>
+        <partial name="_ClassBadge" model="n" />
+        @if (n.IsOpen)
+        {
+            <span class="badge open">Open</span>
+        }
+        else
+        {
+            <span class="badge closed">Terminated</span>
+        }
+    </div>
+</div>
+<p class="muted">@n.ClassDescription</p>
+
+<div class="details-layout">
+    <div>
+        @* All 13 fields from the dataset (US4) *@
+        <div class="card tinted">
+            <dl class="facts">
+                <div><dt>Firm</dt><dd>@n.Firm?.FirmName</dd></div>
+                <div><dt>FEI number</dt><dd>@(n.Firm?.FeiNumber?.ToString() ?? "Not provided")</dd></div>
+                <div><dt>Product code</dt><dd>@n.Code - @n.ProductCode?.Name</dd></div>
+                <div><dt>Regulation number</dt><dd>@n.ProductCode?.RegulationNumber</dd></div>
+                <div><dt>Classified</dt><dd>@Show(n.ClassificationDate, "")</dd></div>
+                <div><dt>Posted online</dt><dd>@Show(n.PostedDate, "Not provided")</dd></div>
+                <div><dt>Terminated</dt><dd>@Show(n.TerminationDate, "Still open")</dd></div>
+                <div><dt>Trade name</dt><dd>@(n.TradeName ?? "Not provided")</dd></div>
+            </dl>
+        </div>
+
+        <h2>Reason for recall</h2>
+        <div class="reason pre">@n.RecallReason</div>
+
+        <h2>Product description</h2>
+        <div class="pre">@n.ProductDescription</div>
+    </div>
+
+    <aside>
+        @* Add-to-review panel (US6): employees only *@
+        @if (isEmployee)
+        {
+            <div class="card accent">
+                <h3>Add to a risk review</h3>
+                @if (Model.MyReviews.Count > 0)
+                {
+                    <form method="post" asp-controller="RiskReviews" asp-action="AddNotice">
+                        <input type="hidden" name="noticeId" value="@n.NoticeId" />
+                        <div class="field">
+                            <label for="reviewId">Risk review</label>
+                            <select id="reviewId" name="reviewId" asp-items="Model.MyReviews"></select>
+                        </div>
+                        <div class="field">
+                            <label for="relevance">Relevance</label>
+                            <select id="relevance" name="relevance" asp-items="Html.GetEnumSelectList<Relevance>()"></select>
+                        </div>
+                        <button type="submit" class="btn">Add to review</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small">You have no open review without this notice.</p>
+                }
+                <p class="small"><a asp-controller="RiskReviews" asp-action="Create">+ Create a new risk review</a></p>
+                @if (Model.AlreadyIn.Count > 0)
+                {
+                    <p class="small muted">Already in:
+                        @for (var i = 0; i < Model.AlreadyIn.Count; i++)
+                        {
+                            var r = Model.AlreadyIn[i];
+                            <a asp-controller="RiskReviews" asp-action="Details" asp-route-id="@r.ReviewId">@r.Title</a>@(i < Model.AlreadyIn.Count - 1 ? ", " : "")
+                        }
+                    </p>
+                }
+            </div>
+        }
+
+        @if (Model.OtherListings.Count > 0 || isEmployee)
+        {
+            <div class="card tinted">
+                @if (Model.OtherListings.Count > 0)
+                {
+                    <h3>Same recall number also listed under</h3>
+                    @foreach (var other in Model.OtherListings)
+                    {
+                        <p class="small"><a asp-action="Details" asp-route-id="@other.NoticeId">@other.Code - @other.ProductCode?.Name</a></p>
+                    }
+                }
+                @if (isEmployee)
+                {
+                    <p class="small"><a asp-action="Index" asp-route-FirmId="@n.FirmId">All notices from this firm (@Model.FirmNoticeCount)</a></p>
+                }
+            </div>
+        }
+    </aside>
+</div>

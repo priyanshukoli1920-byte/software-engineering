@@ -1,0 +1,17 @@
+@model RiskReviewFormViewModel
+@{
+    ViewData["Title"] = "New risk review";
+}
+<div class="card tinted" style="max-width:700px">
+    <h1>New risk review</h1>
+    <form method="post" asp-action="Create">
+        <partial name="_ReviewForm" model="Model" />
+        <div class="actions">
+            <button type="submit" class="btn">Create review</button>
+            <a class="btn secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

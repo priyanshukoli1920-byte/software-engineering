@@ -1,0 +1,69 @@
+@model ReviewItem
+@* One selected notice in a review, with its comments. Used by employee and customer pages. *@
+@{
+    var n = Model.Notice!;
+    var isEmployee = User.IsInRole("Employee");
+    var commentController = isEmployee ? "RiskReviews" : "Customer";
+}
+<div class="card" id="item-@Model.ReviewItemId">
+    <div class="item-head">
+        <h3>
+            <a asp-controller="Notices" asp-action="Details" asp-route-id="@n.NoticeId">@n.RecallNumber</a>
+            - @(n.TradeName ?? "Trade name not provided")
+        </h3>
+        <div class="actions">
+            <partial name="_ClassBadge" model="n" />
+            @if (isEmployee)
+            {
+                @* Change relevance (US7) *@
+                <form method="post" asp-controller="RiskReviews" asp-action="UpdateRelevance" class="inline">
+                    <input type="hidden" name="itemId" value="@Model.ReviewItemId" />
+                    <label for="rel-@Model.ReviewItemId" class="small">Relevance</label>
+                    <select id="rel-@Model.ReviewItemId" name="relevance" onchange="this.form.submit()">
+                        @foreach (var r in Enum.GetValues<Relevance>())
+                        {
+                            <option value="@r" selected="@(r == Model.Relevance)">@r</option>
+                        }
+                    </select>
+                </form>
+                @* Remove from review (US8) *@
+                <form method="post" asp-controller="RiskReviews" asp-action="RemoveItem" class="inline"
+                      onsubmit="return confirm('Remove this notice and its comments from the review?');">
+                    <input type="hidden" name="itemId" value="@Model.ReviewItemId" />
+                    <button type="submit" class="btn danger small">Remove</button>
+                </form>
+            }
+            else
+            {
+                <span class="badge @Model.Relevance">Relevance: @Model.Relevance</span>
+            }
+        </div>
+    </div>
+    <p class="small muted">@n.Firm?.FirmName | classified @n.ClassificationDate.ToString("dd/MM/yyyy") | @(n.IsOpen ? "open" : "terminated")</p>
+    <p><strong>Reason:</strong> @n.RecallReason</p>
+
+    <strong class="small">Comments</strong>
+    @if (Model.Comments.Count == 0)
+    {
+        <p class="small muted">No comments yet.</p>
+    }
+    @foreach (var c in Model.Comments.OrderBy(c => c.CreatedAt))
+    {
+        var fromCustomer = c.User?.Role == UserRole.Customer;
+        <div class="comment @(fromCustomer ? "customer" : "")">
+            <div class="meta">
+                <strong>@c.User?.FullName</strong>
+                <span class="badge role">@(fromCustomer ? c.User?.CompanyName : "ANDtr")</span>
+                @c.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+            </div>
+            <div class="pre">@c.Text</div>
+        </div>
+    }
+
+    @* Add a comment (US7 for employees, US12 for customers) *@
+    <form method="post" asp-controller="@commentController" asp-action="AddComment" class="comment-form">
+        <input type="hidden" name="itemId" value="@Model.ReviewItemId" />
+        <textarea name="text" maxlength="1000" required placeholder="@(isEmployee ? "Add a comment or finding..." : "Add your comment...")" aria-label="Comment"></textarea>
+        <button type="submit" class="btn">Post</button>
+    </form>
+</div>

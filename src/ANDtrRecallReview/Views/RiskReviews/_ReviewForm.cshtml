@@ -1,0 +1,18 @@
+@model RiskReviewFormViewModel
+@* Shared fields for Create and Edit (US5, US8) *@
+<div asp-validation-summary="ModelOnly"></div>
+<div class="field">
+    <label asp-for="Title"></label>
+    <input asp-for="Title" type="text" placeholder="e.g. Ventilator cuff review - Q4" />
+    <span asp-validation-for="Title" class="field-validation-error"></span>
+</div>
+<div class="field">
+    <label asp-for="DeviceUnderReview"></label>
+    <input asp-for="DeviceUnderReview" type="text" placeholder="e.g. tracheal tube cuff" />
+    <span asp-validation-for="DeviceUnderReview" class="field-validation-error"></span>
+</div>
+<div class="field">
+    <label asp-for="Description"></label>
+    <textarea asp-for="Description" rows="4"></textarea>
+    <span asp-validation-for="Description" class="field-validation-error"></span>
+</div>

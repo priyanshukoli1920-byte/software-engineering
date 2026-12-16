@@ -1,0 +1,9 @@
+@* One-off success or error message set by AppController.Flash *@
+@if (TempData["Message"] is string message)
+{
+    <div class="flash ok" role="status">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="flash error" role="alert">@error</div>
+}

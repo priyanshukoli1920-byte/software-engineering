@@ -1,0 +1,62 @@
+@model RiskReview
+@{
+    Layout = null;
+    var items = Model.Items.OrderBy(i => i.Relevance).ThenBy(i => i.Notice!.RecallNumber).ToList();
+}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <title>Risk review report - @Model.Title</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="report">
+        <p class="no-print actions">
+            <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+            <a class="btn secondary" asp-action="Details" asp-route-id="@Model.ReviewId">Back to review</a>
+        </p>
+        <h1>Risk review report: @Model.Title</h1>
+        <table>
+            <tr><th>Device under review</th><td>@Model.DeviceUnderReview</td></tr>
+            <tr><th>Status</th><td>@(Model.Status == ReviewStatus.InProgress ? "In progress" : "Completed")</td></tr>
+            <tr><th>Prepared by</th><td>@Model.CreatedBy?.FullName, ANDtr</td></tr>
+            <tr><th>Report date</th><td>@DateTime.Now.ToString("dd MMMM yyyy")</td></tr>
+            <tr><th>Relevant notices</th><td>@items.Count (High: @items.Count(i => i.Relevance == Relevance.High), Medium: @items.Count(i => i.Relevance == Relevance.Medium), Low: @items.Count(i => i.Relevance == Relevance.Low))</td></tr>
+        </table>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="pre">@Model.Description</p>
+        }
+
+        <h2>Findings</h2>
+        @foreach (var item in items)
+        {
+            var n = item.Notice!;
+            <div class="item">
+                <h3>@n.RecallNumber - @(n.TradeName ?? "Trade name not provided") (@n.ClassLabel, relevance @item.Relevance)</h3>
+                <table>
+                    <tr><th style="width:25%">Firm</th><td>@n.Firm?.FirmName</td></tr>
+                    <tr><th>Product code</th><td>@n.Code</td></tr>
+                    <tr><th>Classified</th><td>@n.ClassificationDate.ToString("dd MMM yyyy") (@(n.IsOpen ? "open" : "terminated " + n.TerminationDate?.ToString("dd MMM yyyy")))</td></tr>
+                    <tr><th>Reason for recall</th><td>@n.RecallReason</td></tr>
+                    <tr>
+                        <th>Comments</th>
+                        <td>
+                            @if (item.Comments.Count == 0)
+                            {
+                                <span class="muted">None</span>
+                            }
+                            @foreach (var c in item.Comments.OrderBy(c => c.CreatedAt))
+                            {
+                                <div><strong>@c.User?.FullName</strong> (@c.CreatedAt.ToString("dd/MM/yyyy")): <span class="pre">@c.Text</span></div>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        }
+        <p class="small muted">Source: FDA medical device recall data provided for the ANDtr risk review platform.</p>
+    </div>
+</body>
+</html>

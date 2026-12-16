@@ -1,0 +1,22 @@
+@model RiskReviewFormViewModel
+@{
+    ViewData["Title"] = "Edit risk review";
+}
+<div class="card tinted" style="max-width:700px">
+    <h1>Edit risk review</h1>
+    <form method="post" asp-action="Edit" asp-route-id="@Model.ReviewId">
+        <input type="hidden" asp-for="ReviewId" />
+        <partial name="_ReviewForm" model="Model" />
+        <div class="field">
+            <label asp-for="Status"></label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<ReviewStatus>()"></select>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn">Save changes</button>
+            <a class="btn secondary" asp-action="Details" asp-route-id="@Model.ReviewId">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

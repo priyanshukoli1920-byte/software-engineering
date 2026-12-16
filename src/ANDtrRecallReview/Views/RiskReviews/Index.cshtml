@@ -1,0 +1,37 @@
+@model List<RiskReview>
+@{
+    ViewData["Title"] = "My risk reviews";
+}
+<div class="review-head">
+    <div>
+        <h1>My risk reviews</h1>
+        <p class="muted">Reviews you created. Add notices to a review from a notice's details page.</p>
+    </div>
+    <a class="btn" asp-action="Create">+ New risk review</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card tinted"><p>You have no risk reviews yet. <a asp-action="Create">Create one</a> to start collecting notices.</p></div>
+}
+else
+{
+    <table class="grid">
+        <thead>
+            <tr><th>Title</th><th>Device under review</th><th>Notices</th><th>Status</th><th>Shared with</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@r.ReviewId">@r.Title</a></td>
+                    <td>@r.DeviceUnderReview</td>
+                    <td>@r.Items.Count</td>
+                    <td>@(r.Status == ReviewStatus.InProgress ? "In progress" : "Completed")</td>
+                    <td>@(r.Shares.Count == 0 ? "-" : string.Join(", ", r.Shares.Select(s => s.Customer?.CompanyName)))</td>
+                    <td>@r.CreatedDate.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

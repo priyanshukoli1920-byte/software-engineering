@@ -1,0 +1,88 @@
+@model NoticeSearchViewModel
+@{
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+@if (Model.TotalCount == 0)
+{
+    <div class="card tinted">
+        <p>No notices match your search. Try fewer words, remove a filter, or tick <strong>Smart search</strong> to include spelling variants.</p>
+    </div>
+}
+else
+{
+    <table class="grid">
+        <thead>
+            <tr>
+                <th>Recall no.</th>
+                <th>Trade name</th>
+                <th>Firm</th>
+                <th>Code</th>
+                <th>Class</th>
+                <th>Classified</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var n in Model.Results)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@n.NoticeId" asp-route-back="@back">@n.RecallNumber</a></td>
+                    <td>@(n.TradeName ?? "Not provided")</td>
+                    <td>@n.Firm?.FirmName</td>
+                    <td title="@n.ProductCode?.Name">@n.Code</td>
+                    <td><partial name="_ClassBadge" model="n" /></td>
+                    <td>@n.ClassificationDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (n.IsOpen)
+                        {
+                            <span class="badge open">Open</span>
+                        }
+                        else
+                        {
+                            <span class="badge closed">Terminated</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @* Pager: every link keeps the current search and filters *@
+    <nav class="pager" aria-label="Pages">
+        @if (Model.Page > 1)
+        {
+            <a href="@Model.QueryFor(Model.Page - 1)">&lt; Prev</a>
+        }
+        else
+        {
+            <span class="disabled">&lt; Prev</span>
+        }
+        @for (var p = 1; p <= Model.TotalPages; p++)
+        {
+            var show = p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 2;
+            if (show)
+            {
+                if (p == Model.Page)
+                {
+                    <span class="current">@p</span>
+                }
+                else
+                {
+                    <a href="@Model.QueryFor(p)">@p</a>
+                }
+            }
+            else if (p == 2 || p == Model.TotalPages - 1)
+            {
+                <span class="gap">...</span>
+            }
+        }
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a href="@Model.QueryFor(Model.Page + 1)">Next &gt;</a>
+        }
+        else
+        {
+            <span class="disabled">Next &gt;</span>
+        }
+    </nav>
+}

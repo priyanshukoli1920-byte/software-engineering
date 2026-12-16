@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+TestResults/
