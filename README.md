@@ -72,3 +72,4 @@ service (keyword search, filters, paging, smart search) against the real dataset
 ## Data source
 
 U.S. Food and Drug Administration medical device recall data (`FDAdataset.xlsx`), provided with the case study.
+
